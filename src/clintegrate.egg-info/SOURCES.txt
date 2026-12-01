@@ -42,11 +42,11 @@ src/clintegrate/predictors/example_data/BRCA1.csv
 src/clintegrate/predictors/example_data/BRCA2.csv
 src/clintegrate/predictors/example_data/LDLR.csv
 src/clintegrate/predictors/example_data/PCSK9.csv
-src/clintegrate/predictors/models/APOB.clintegrate
-src/clintegrate/predictors/models/BRCA1.clintegrate
-src/clintegrate/predictors/models/BRCA2.clintegrate
-src/clintegrate/predictors/models/LDLR.clintegrate
-src/clintegrate/predictors/models/PCSK9.clintegrate
+src/clintegrate/predictors/models/APOB.json
+src/clintegrate/predictors/models/BRCA1.json
+src/clintegrate/predictors/models/BRCA2.json
+src/clintegrate/predictors/models/LDLR.json
+src/clintegrate/predictors/models/PCSK9.json
 src/clintegrate/predictors/precomputed_snp_values/APOB.csv
 src/clintegrate/predictors/precomputed_snp_values/BRCA1.csv
 src/clintegrate/predictors/precomputed_snp_values/BRCA2.csv

@@ -13,8 +13,9 @@ from clintegrate.predictors.Exceptions  import (
 from clintegrate.predictors.tools import (
     validate_variant_format
  )
+import json
+import numpy as np
 import pandas as pd
-import pickle
 import pkg_resources
 
 
@@ -35,7 +36,7 @@ class IntegrativePredictiveModel():
     def initialize(self, gene):
         if gene in included_genes:
             self.gene = gene
-            self.model = f"models/{gene}.clintegrate"
+            self.model = f"models/{gene}.json"
 
             df = self.load_df(
                 f"precomputed_snp_values/cleaned_" + gene + ".csv"
@@ -129,16 +130,36 @@ class IntegrativePredictiveModel():
         )
 
         joined_df = df.join(variant_level_df)
-        stream = pkg_resources.resource_stream(__name__, self.model)
-        cph = pickle.load(stream)
-        predictions = cph.predict_partial_hazard(joined_df)
-        predictions.rename(
-            columns = {0 : "Partial Hazard Prediction"},
-            inplace = True
-        )
-
+        predictions = self.predict_partial_hazard(joined_df)
         predictions_appended = df.join(predictions)
         return predictions_appended
+
+    def load_model(self):
+        """Load the Cox model coefficients for the initialized gene.
+
+        Models are stored as plain JSON (coefficients and covariate means
+        only) rather than pickled lifelines objects, so that no training data
+        is distributed with the package.
+        """
+        self.validate_initialized()
+        stream = pkg_resources.resource_stream(__name__, self.model)
+        return json.load(stream)
+
+    def predict_partial_hazard(self, df):
+        """Cox partial hazard: exp(sum_i beta_i * (x_i - mean_i)).
+
+        Matches lifelines CoxPHFitter.predict_partial_hazard for the
+        fitted models shipped with this package.
+        """
+        model = self.load_model()
+        covariates = model["covariates"]
+        X = df[covariates].astype(float).values
+        beta = np.asarray(model["coefficients"], dtype=float)
+        mean = np.asarray(model["norm_mean"], dtype=float)
+        log_ph = (X - mean) @ beta
+        return pd.Series(
+            np.exp(log_ph), index=df.index, name="Partial Hazard Prediction"
+        )
 
     def validate_reference_alleles(self, variants):
         self.validate_initialized()
